@@ -1,0 +1,31 @@
+{
+  "name": "cinejoy-desktop",
+  "productName": "Cinejoy Desktop",
+  "version": "1.0.0",
+  "description": "Lightweight desktop app for cinejoy.pk with downloads, ABDM handoff, ad blocking, and privacy controls.",
+  "main": "main.js",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shelad3/cinejoy-desktop.git"
+  },
+  "homepage": "https://shelad3.github.io/cinejoy-desktop/",
+  "bugs": {
+    "url": "https://github.com/shelad3/cinejoy-desktop/issues"
+  },
+  "scripts": {
+    "start": "electron .",
+    "package:win": "electron-packager . Cinejoy --platform=win32 --arch=x64 --out=dist --overwrite --icon=icon.ico --prune=true",
+    "build:installer": "iscc installer.iss"
+  },
+  "keywords": ["electron", "cinejoy", "desktop", "windows", "download-manager"],
+  "author": "shelad3",
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "type": "commonjs",
+  "devDependencies": {
+    "electron": "^41.10.7",
+    "electron-packager": "^17.1.2"
+  },
+  "dependencies": {
+    "@ghostery/adblocker-electron": "^2.20.3"
+  }
+}

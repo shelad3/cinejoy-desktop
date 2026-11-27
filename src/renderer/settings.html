@@ -1,0 +1,26 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Settings - Cinejoy</title>
+  <style>
+    :root { --bg:#121218; --panel:#1b1b24; --text:#eee; --muted:#a3a3b3; --accent:#eb4646; --border:#2b2b38; }
+    * { box-sizing:border-box; } body { margin:0; font:14px/1.4 system-ui,sans-serif; background:var(--bg); color:var(--text); }
+    main { max-width:860px; margin:0 auto; padding:20px; } h1 { margin:0 0 16px; font-size:20px; }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:14px; margin-bottom:12px; }
+    .row { display:flex; justify-content:space-between; gap:16px; align-items:center; padding:10px 0; border-bottom:1px solid #242432; }
+    .row:last-child { border-bottom:0; padding-bottom:0; } .label { font-weight:600; } .desc { color:var(--muted); font-size:12px; margin-top:2px; }
+    input[type="text"], input[type="number"] { background:#111119; color:var(--text); border:1px solid var(--border); padding:8px 10px; border-radius:8px; width:260px; }
+    input[type="checkbox"] { width:18px; height:18px; accent-color:var(--accent); }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Settings</h1>
+    <div class="card" id="settings"></div>
+  </main>
+  <script src="settings.js"></script>
+</body>
+</html>
