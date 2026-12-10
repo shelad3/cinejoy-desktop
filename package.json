@@ -4,6 +4,7 @@
   "version": "1.0.0",
   "description": "Lightweight desktop app for cinejoy.pk with downloads, ABDM handoff, ad blocking, and privacy controls.",
   "main": "main.js",
+  "desktopName": "cinejoy-desktop",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/shelad3/cinejoy-desktop.git"
@@ -15,17 +16,66 @@
   "scripts": {
     "start": "electron .",
     "package:win": "electron-packager . Cinejoy --platform=win32 --arch=x64 --out=dist --overwrite --icon=icon.ico --prune=true",
-    "build:installer": "iscc installer.iss"
+    "build:installer": "iscc installer.iss",
+    "pack:linux": "electron-builder --linux dir --publish never",
+    "package:linux": "electron-builder --linux AppImage deb --publish never"
   },
-  "keywords": ["electron", "cinejoy", "desktop", "windows", "download-manager"],
+  "keywords": [
+    "electron",
+    "cinejoy",
+    "desktop",
+    "windows",
+    "linux",
+    "download-manager"
+  ],
   "author": "shelad3",
   "license": "PolyForm-Noncommercial-1.0.0",
   "type": "commonjs",
+  "engines": {
+    "node": ">=22.12.0"
+  },
   "devDependencies": {
     "electron": "^41.10.7",
+    "electron-builder": "^26.18.0",
     "electron-packager": "^17.1.2"
   },
   "dependencies": {
     "@ghostery/adblocker-electron": "^2.20.3"
+  },
+  "build": {
+    "appId": "pk.cinejoy.desktop",
+    "productName": "Cinejoy Desktop",
+    "artifactName": "cinejoy-desktop-${version}-${arch}.${ext}",
+    "compression": "normal",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "src/**/*",
+      "icon.png",
+      "package.json",
+      "node_modules/**/*",
+      "!**/*.map"
+    ],
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "AudioVideo",
+      "icon": "build/icons",
+      "maintainer": "shelad3 <201295391+shelad3@users.noreply.github.com>",
+      "syncDesktopName": true,
+      "synopsis": "Desktop app for cinejoy.pk",
+      "description": "A lightweight desktop wrapper for cinejoy.pk with a native download manager, AB Download Manager handoff, ad blocking, mini player, and privacy controls.",
+      "desktop": {
+        "entry": {
+          "Name": "Cinejoy Desktop",
+          "Comment": "Stream and download from cinejoy.pk"
+        }
+      }
+    }
   }
 }

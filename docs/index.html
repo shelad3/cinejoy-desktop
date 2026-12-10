@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Cinejoy Desktop</title>
-  <meta name="description" content="Cinejoy Desktop - a lightweight Windows desktop app for cinejoy.pk with downloads, ad blocking, mini player, and privacy controls.">
+  <meta name="description" content="Cinejoy Desktop - a lightweight Windows and Linux desktop app for cinejoy.pk with downloads, ad blocking, mini player, and privacy controls.">
   <link rel="icon" href="icon.png">
   <style>
     :root { --bg:#0f0f14; --panel:#171721; --panel2:#1d1d29; --text:#f3f3f7; --muted:#b4b4c2; --accent:#eb4646; --accent2:#ff7676; --border:#2a2a38; }
@@ -43,18 +43,18 @@
       <div>
         <div class="badge">Free for noncommercial use · No resale</div>
         <h1>A desktop app for cinejoy.pk, done right.</h1>
-        <p class="lead">Cinejoy Desktop is a lightweight Windows Electron app with a native download manager, optional AB Download Manager handoff, ad blocking, mini player, and privacy controls.</p>
+        <p class="lead">Cinejoy Desktop is a lightweight Windows and Linux Electron app with a native download manager, optional AB Download Manager handoff, ad blocking, mini player, and privacy controls.</p>
         <div class="actions">
-          <a class="btn primary" id="downloadBtn" href="https://github.com/shelad3/cinejoy-desktop/releases/latest">Download for Windows</a>
+          <a class="btn primary" id="downloadBtn" href="https://github.com/shelad3/cinejoy-desktop/releases/latest">Download</a>
           <a class="btn" href="https://github.com/shelad3/cinejoy-desktop/releases" target="_blank" rel="noopener">All Releases</a>
         </div>
-        <div class="note" id="releaseNote">Checks latest GitHub release for the installer.</div>
+        <div class="note" id="releaseNote">Checks the latest GitHub release for your platform.</div>
       </div>
       <div class="mock card">
         <div class="mock-inner">
           <img src="icon.png" alt="Cinejoy Desktop">
           <h2>Cinejoy Desktop</h2>
-          <p>Windows installer · Electron · Inno Setup</p>
+          <p>Windows installer · AppImage / .deb · Electron</p>
         </div>
       </div>
     </section>
@@ -65,7 +65,7 @@
       <div class="card feature"><h3>Ad/Tracker Blocking</h3><p>Toggleable blocking powered by Ghostery adblocker for a cleaner experience.</p></div>
       <div class="card feature"><h3>Mini Player</h3><p>Pop out a compact always-on-top window with <code>Ctrl+M</code>.</p></div>
       <div class="card feature"><h3>Privacy Controls</h3><p>Clear browsing data, clear-on-exit, and persistent app session controls.</p></div>
-      <div class="card feature"><h3>Auto-update Check</h3><p>The app checks GitHub Releases on startup and links you to the latest installer.</p></div>
+      <div class="card feature"><h3>Auto-update Check</h3><p>The app checks GitHub Releases on startup and links you to the latest installer or Linux package.</p></div>
     </section>
 
     <section class="section card">
@@ -82,15 +82,22 @@
     async function loadLatest() {
       const btn = document.getElementById('downloadBtn');
       const note = document.getElementById('releaseNote');
+      const isLinux = /Linux/i.test(navigator.userAgent);
       try {
         const res = await fetch('https://api.github.com/repos/shelad3/cinejoy-desktop/releases/latest', { headers: { 'Accept': 'application/vnd.github+json' } });
         if (!res.ok) throw new Error('No release');
         const rel = await res.json();
-        const asset = (rel.assets || []).find(a => /Cinejoy-Setup.*\.exe$/i.test(a.name)) || (rel.assets || []).find(a => /\.exe$/i.test(a.name));
-        if (asset) { btn.href = asset.browser_download_url; btn.textContent = `Download ${rel.tag_name} for Windows`; }
+        const assets = rel.assets || [];
+        const asset = isLinux
+          ? assets.find(a => /\.AppImage$/i.test(a.name)) || assets.find(a => /\.deb$/i.test(a.name))
+          : assets.find(a => /Cinejoy-Setup.*\.exe$/i.test(a.name)) || assets.find(a => /\.exe$/i.test(a.name));
+        if (asset) {
+          btn.href = asset.browser_download_url;
+          btn.textContent = `Download ${rel.tag_name} for ${isLinux ? 'Linux' : 'Windows'}`;
+        }
         note.textContent = `Latest release: ${rel.tag_name} · ${asset ? asset.name : 'See release assets'}`;
       } catch (_) {
-        note.textContent = 'Download the latest installer from GitHub Releases.';
+        note.textContent = `Download the latest ${isLinux ? 'Linux package' : 'installer'} from GitHub Releases.`;
       }
     }
     loadLatest();

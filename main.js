@@ -1,11 +1,13 @@
 const { app, BrowserWindow, Menu, session, shell, ipcMain, dialog, clipboard } = require('electron');
 const path = require('path');
+const fs = require('fs');
 const settings = require('./src/settings');
 const downloads = require('./src/download-manager');
 const adblock = require('./src/adblock');
 const updater = require('./src/updater');
 
 const APP_URL = 'https://cinejoy.pk';
+const APP_ICON = path.join(__dirname, process.platform === 'win32' ? 'icon.ico' : 'icon.png');
 let mainWindow;
 let downloadsWindow;
 let settingsWindow;
@@ -80,7 +82,43 @@ function applyUserAgent() {
 }
 
 function applyStartup() {
-  app.setLoginItemSettings({ openAtLogin: !!settings.get('launchAtStartup') });
+  const enabled = !!settings.get('launchAtStartup');
+  if (process.platform !== 'linux') {
+    app.setLoginItemSettings({ openAtLogin: enabled });
+    return;
+  }
+
+  // Electron's login-item API is macOS/Windows only. On Linux use the
+  // freedesktop autostart directory so the setting works on all desktops.
+  const autostartDir = path.join(app.getPath('appData'), 'autostart');
+  const desktopFile = path.join(autostartDir, 'cinejoy-desktop.desktop');
+  try {
+    if (!enabled) {
+      if (fs.existsSync(desktopFile)) fs.unlinkSync(desktopFile);
+      return;
+    }
+    const exec = linuxExecCommand();
+    fs.mkdirSync(autostartDir, { recursive: true });
+    fs.writeFileSync(desktopFile, [
+      '[Desktop Entry]',
+      'Type=Application',
+      'Name=Cinejoy Desktop',
+      'Comment=Stream and download from cinejoy.pk',
+      `Exec=${exec}`,
+      'Terminal=false',
+      'X-GNOME-Autostart-enabled=true',
+      '',
+    ].join('\n'));
+  } catch (_) {
+    // Autostart is a convenience; never block app startup on it.
+  }
+}
+
+function linuxExecCommand() {
+  const quote = (value) => `"${String(value).replace(/(["\\`$])/g, '\\$1')}"`;
+  if (process.env.APPIMAGE) return quote(process.env.APPIMAGE);
+  if (app.isPackaged) return quote(process.execPath);
+  return `${quote(process.execPath)} ${quote(app.getAppPath())}`;
 }
 
 function buildMenu() {
@@ -124,7 +162,7 @@ function createWindow() {
     width: 1280, height: 800, minWidth: 900, minHeight: 600,
     autoHideMenuBar: false,
     title: 'Cinejoy',
-    icon: path.join(__dirname, 'icon.ico'),
+    icon: APP_ICON,
     backgroundColor: '#121218',
     webPreferences: {
       contextIsolation: true,
