@@ -1,7 +1,18 @@
 const { app, dialog, shell } = require('electron');
 const https = require('https');
+const pkg = require('../package.json');
 
-const REPO = 'shelad3/cinejoy-desktop';
+const UPSTREAM_REPO = 'shelad3/cinejoy-desktop';
+
+function repositorySlug() {
+  if (process.env.CINEJOY_UPDATE_REPO) return process.env.CINEJOY_UPDATE_REPO;
+  const raw = typeof pkg.repository === 'string' ? pkg.repository : pkg.repository?.url;
+  const match = String(raw || '').match(/github\.com[/:]([^/]+)\/([^/#]+?)(?:\.git)?$/i);
+  return match ? `${match[1]}/${match[2]}` : UPSTREAM_REPO;
+}
+
+const REPO = repositorySlug();
+const PACKAGE_WORD = process.platform === 'linux' ? 'package (AppImage / .deb)' : 'installer';
 
 function getJson(url) {
   return new Promise((resolve, reject) => {
@@ -48,7 +59,7 @@ async function checkForUpdates({ silent = false, parent } = {}) {
         cancelId: 1,
         title: 'Update available',
         message: `Cinejoy Desktop v${latest} is available.`,
-        detail: `You have v${current}. Download the latest installer from GitHub Releases.`,
+        detail: `You have v${current}. Download the latest Linux ${PACKAGE_WORD} from GitHub Releases.`,
       });
       if (response === 0) shell.openExternal(url);
       return { update: true, latest, url };
@@ -61,4 +72,4 @@ async function checkForUpdates({ silent = false, parent } = {}) {
   }
 }
 
-module.exports = { checkForUpdates, REPO };
+module.exports = { checkForUpdates, REPO, repositorySlug };
